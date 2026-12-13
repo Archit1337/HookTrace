@@ -1,0 +1,297 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/ibm-plex-sans';
+/* Martian Mono with its width axis (75%–112.5%): wide for headlines, narrowed for dense UI. */
+@import '@fontsource-variable/martian-mono/wdth.css';
+
+/*
+ * HookTrace design system: "instrument console"
+ * ----------------------------------------------
+ * Inspired by lab equipment and flight recorders rather than neon dashboards:
+ * warm paper (light) or graphite (dark) surfaces, 1px hairline rules, one
+ * cobalt accent for interaction, and fixed semantic colours for event status.
+ *
+ * Theme values live in plain CSS variables on :root / [data-theme='dark'].
+ * `@theme inline` maps them to Tailwind utilities (bg-panel, text-muted,
+ * border-line, text-accent, bg-ok/10 …), so switching theme is just changing
+ * one attribute on <html>.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --canvas: #f5f4f0;
+  --panel: #ffffff;
+  --subtle: #f0efea;
+  --sunken: #f7f6f3;
+  --line: #e6e4dd;
+  --line-strong: #d4d1c8;
+  --fg: #141518;
+  --muted: #5a5c64;
+  --faint: #8c8e95;
+  --inverse: #141518;
+  --inverse-fg: #fbfaf7;
+  --accent: #2c4fe0;
+  --accent-fg: #ffffff;
+  --ok: #138a5a;
+  --fail: #cf3434;
+  --wait: #b26d00;
+  --run: #6a4fd1;
+  --shadow-panel: 0 1px 0 rgb(20 21 24 / 0.02), 0 1px 3px rgb(20 21 24 / 0.04);
+  --shadow-pop: 0 1px 2px rgb(20 21 24 / 0.06), 0 12px 32px -8px rgb(20 21 24 / 0.18);
+  --overlay: rgb(20 21 24 / 0.32);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --canvas: #0b0c0e;
+  --panel: #121316;
+  --subtle: #18191d;
+  --sunken: #0e0f11;
+  --line: #222429;
+  --line-strong: #30333a;
+  --fg: #ebecee;
+  --muted: #a0a3ab;
+  --faint: #6b6e77;
+  --inverse: #ebecee;
+  --inverse-fg: #0b0c0e;
+  --accent: #7f9cff;
+  --accent-fg: #0b0c0e;
+  --ok: #3ccf8e;
+  --fail: #ff6b6b;
+  --wait: #f2b347;
+  --run: #a991ff;
+  --shadow-panel: none;
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+  --overlay: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Martian Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-subtle: var(--subtle);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-fail: var(--fail);
+  --color-wait: var(--wait);
+  --color-run: var(--run);
+
+  --shadow-panel: var(--shadow-panel);
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-drawer: drawer 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-beacon: beacon 2s ease-out infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-flash: flash 1.6s ease-out both;
+  --animate-scan: scan 2.4s linear infinite;
+  --animate-playhead: playhead 14s linear infinite;
+  --animate-march: march 0.9s linear infinite;
+  --animate-draw: draw 2.6s linear both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes drawer {
+  from { opacity: 0.4; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes beacon {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 6px transparent; }
+}
+@keyframes shimmer {
+  from { background-position: -320px 0; }
+  to { background-position: 320px 0; }
+}
+@keyframes flash {
+  from { background-color: color-mix(in oklab, var(--accent) 12%, transparent); }
+  to { background-color: transparent; }
+}
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+/* Landing flight recorder: a cursor sweeping the tape, and the replay arc "travelling". */
+@keyframes playhead {
+  from { left: 0%; }
+  to { left: 100%; }
+}
+/* Landing headline: the signal line drawing itself (path uses pathLength="1"), and the REC dot. */
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+/* Landing header: the theme icon turning in after a toggle. */
+@keyframes spin-in {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes march {
+  to { stroke-dashoffset: -16; }
+}
+@keyframes scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(400%); }
+}
+
+/*
+ * Landing header logo hover (<Logo animated />):
+ * 1. "Catch": the dot drops into the hook with a small bounce, and the hook
+ *    dips 1px just after, as if it took the weight.
+ * 2. "Trace": a signal line draws itself under the name; "Trace" fades a little.
+ * transform-box: fill-box makes SVG transforms use the shape's own box.
+ */
+.logo-animated .logo-dot,
+.logo-animated .logo-hook {
+  transform-box: fill-box;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.logo-animated .logo-hook {
+  transition-duration: 0.3s;
+}
+.logo-animated .logo-trace path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.5s ease-out;
+}
+.logo-animated .logo-trace-word {
+  transition: color 0.3s;
+}
+:is(a:hover, a:focus-visible) > .logo-animated .logo-dot {
+  transform: translate(2px, 11px);
+}
+:is(a:hover, a:focus-visible) > .logo-animated .logo-hook {
+  transform: translateY(1px);
+  transition-delay: 0.15s;
+}
+:is(a:hover, a:focus-visible) > .logo-animated .logo-trace path {
+  stroke-dashoffset: 0;
+}
+:is(a:hover, a:focus-visible) > .logo-animated .logo-trace-word {
+  color: var(--muted);
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-[14px] text-fg antialiased;
+    font-feature-settings: 'ss02', 'zero';
+  }
+  /* Numbers line up in tables and KPI figures. */
+  .font-mono,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Martian Mono is wide; at 87.5% width it keeps ids, codes and tables as
+     compact as a regular monospace. Headlines (font-display) use full width. */
+  .font-mono,
+  code,
+  pre,
+  kbd {
+    font-stretch: 87.5%;
+  }
+  /* Headlines are set in Martian Mono: medium weight, tight tracking. It has
+     no italic, so emphasis inside a headline is shown with colour instead. */
+  .font-display {
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: -0.04em;
+  }
+  .font-display em {
+    font-style: normal;
+    font-weight: 400;
+  }
+  /* Recharts draws axis labels as SVG text; narrow them like other mono text. */
+  .recharts-cartesian-axis-tick text {
+    font-stretch: 87.5%;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* A bordered surface. Everything in the app sits on these hairline panels. */
+  .panel {
+    @apply rounded-[10px] border border-line bg-panel shadow-panel;
+  }
+  /* Small uppercase mono caption used for section labels and table headers. */
+  .eyebrow {
+    @apply font-mono text-[10.5px] font-medium tracking-[0.12em] text-faint uppercase;
+  }
+  .kbd {
+    @apply inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] border border-line-strong bg-panel px-1 font-mono text-[10px] leading-none text-muted shadow-[0_1px_0_var(--line-strong)];
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--subtle) 0px, color-mix(in oklab, var(--subtle) 40%, var(--line-strong)) 100px, var(--subtle) 200px);
+    background-size: 640px 100%;
+    @apply animate-shimmer rounded-md;
+  }
+  .field {
+    @apply h-9 w-full rounded-[7px] border border-line-strong bg-panel px-3 text-[13.5px] text-fg shadow-[inset_0_1px_0_rgb(0_0_0/0.02)] transition-[border-color,box-shadow] outline-none placeholder:text-faint hover:border-faint/60 focus:border-accent focus:ring-[3px] focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  /* Measurement-tape ticks, used as a quiet decorative rule. */
+  .ticks {
+    background-image: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 8px);
+    background-size: 100% 5px;
+    background-repeat: no-repeat;
+    background-position: bottom;
+  }
+  /* Fine paper grain behind marketing sections. */
+  .graph-paper {
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .link {
+    @apply text-accent underline-offset-4 hover:underline;
+  }
+}

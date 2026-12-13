@@ -1,0 +1,22 @@
+{
+  "name": "hooktrace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HookTrace — capture, inspect and replay webhooks (MERN stack)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install --legacy-peer-deps",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "build:production": "npm --prefix server install --omit=dev && npm --prefix client install --include=dev && npm --prefix client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "license": "MIT"
+}
