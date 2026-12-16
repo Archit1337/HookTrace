@@ -17,6 +17,8 @@
  */
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* short laptop screens (e.g. 1280×720, 1366×768): the pinned landing hero gets more compact */
+@custom-variant short (@media (max-height: 820px));
 
 :root {
   --canvas: #f5f4f0;
@@ -142,6 +144,16 @@
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+/* a background plane crossing the landing hero, left to right */
+@keyframes fly {
+  from {
+    transform: translateX(-320px);
+  }
+  to {
+    transform: translateX(calc(100vw + 40px));
+  }
+}
+
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.2; }

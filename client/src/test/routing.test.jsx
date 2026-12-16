@@ -8,6 +8,7 @@ import { ToastProvider } from '../context/ToastContext.jsx';
 
 // Replace the real API module so these tests don't need a running backend.
 vi.mock('../services/hooktrace.js', () => ({
+  EVENTS_CHANGED: 'hooktrace:events-changed',
   authApi: { me: vi.fn() },
   endpointsApi: { list: vi.fn() },
   eventsApi: { stats: vi.fn(), list: vi.fn(), types: vi.fn() },

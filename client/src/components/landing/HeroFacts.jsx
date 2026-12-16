@@ -68,22 +68,36 @@ function useElapsed(until) {
 const LAST_ROW_DONE =
   START_DELAY + (FACTS.length - 1) * ROW_STAGGER + Math.max(...FACTS.map(([v]) => framesToLock(v))) * FRAME_MS;
 
-export function HeroFacts({ className }) {
+/**
+ * `row`: the four facts side by side (value on top, label under it).
+ * `lit`: how many facts are highlighted; the rest are dimmed (used by the scroll journey).
+ * `onSelect(i)`: when given, each fact is a button (jump to the step that shows it).
+ */
+export function HeroFacts({ className, row = false, lit = FACTS.length, onSelect }) {
   const elapsed = useElapsed(LAST_ROW_DONE);
 
   return (
-    <dl className={className}>
+    <dl className={cx(row && 'grid grid-cols-2 gap-x-6 lg:grid-cols-4', className)}>
       {FACTS.map(([value, label], i) => {
         const frame = Math.floor((elapsed - START_DELAY - i * ROW_STAGGER) / FRAME_MS);
         const done = frame >= framesToLock(value);
         return (
-          <div key={value} className="group relative flex items-baseline gap-4 border-b border-line py-3 last:border-0">
-            {/* Hover trace: sits on the list's left border (lg layout only). */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-0 -left-[25px] hidden w-px origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100 lg:block"
-            />
-            <dt className="w-14 shrink-0 font-mono text-[17px] font-medium transition-colors group-hover:text-accent">
+          <div
+            key={value}
+            className={cx(
+              'group relative py-3 transition-opacity duration-300',
+              row ? 'flex flex-col gap-1 lg:border-l lg:border-line lg:pl-5 lg:first:border-l-0 lg:first:pl-0' : 'flex items-baseline gap-4 border-b border-line last:border-0',
+              i >= lit && 'opacity-30',
+            )}
+          >
+            {/* Hover trace: sits on the list's left border (side layout on lg only). */}
+            {!row && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 -left-[25px] hidden w-px origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100 lg:block"
+              />
+            )}
+            <dt className={cx('shrink-0 font-mono text-[17px] font-medium transition-colors group-hover:text-accent', !row && 'w-14')}>
               <span className="sr-only">{value}</span>
               <span aria-hidden="true" className={cx(!done && 'text-faint')}>
                 {done ? value : scrambleFrame(value, frame)}
@@ -97,6 +111,14 @@ export function HeroFacts({ className }) {
             >
               {label}
             </dd>
+            {onSelect && (
+              <button
+                type="button"
+                onClick={() => onSelect(i)}
+                className="absolute inset-0 cursor-pointer rounded-[4px] focus-visible:outline-2 focus-visible:outline-accent"
+                aria-label={`Go to the step that shows ${value}`}
+              />
+            )}
           </div>
         );
       })}

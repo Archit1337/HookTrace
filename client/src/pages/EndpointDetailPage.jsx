@@ -13,7 +13,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useCrumb } from '../layouts/AppLayout.jsx';
 import { endpointsApi, eventsApi } from '../services/hooktrace.js';
-import { formatDateTime, formatNumber, timeAgoShort } from '../utils/format.js';
+import { countOf, formatDateTime, formatNumber, timeAgoShort } from '../utils/format.js';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -132,7 +132,7 @@ export default function EndpointDetailPage() {
             <div className="xl:w-[280px] xl:border-l xl:border-line xl:pl-4">
               <div className="mb-1.5 flex items-baseline justify-between">
                 <span className="eyebrow">Last 24 hours</span>
-                <span className="font-mono text-[11px] text-muted">{formatNumber(last24)} events</span>
+                <span className="font-mono text-[11px] text-muted">{countOf(last24, 'event')}</span>
               </div>
               <MiniBars data={activity} height={40} label="Hourly events over the last 24 hours" />
             </div>

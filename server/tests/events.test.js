@@ -70,6 +70,13 @@ describe('Events listing, filtering and details', () => {
     expect(res.body.data.items.map((e) => e.id)).toContain(ids[0]);
   });
 
+  test('search also matches part of the event type, ignoring case', async () => {
+    const { agent } = await scenario();
+    const res = await agent.get('/api/events?q=PAYMENT.SUC').expect(200);
+    expect(res.body.data.pagination.total).toBe(3);
+    expect(res.body.data.items.every((e) => e.eventType === 'payment.success')).toBe(true);
+  });
+
   test('treats regex characters in search literally', async () => {
     const { agent } = await scenario();
     const res = await agent.get('/api/events?q=.*').expect(200);

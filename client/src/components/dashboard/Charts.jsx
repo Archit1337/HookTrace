@@ -68,7 +68,7 @@ export function SuccessRateChart({ data, range, height = 200 }) {
   }));
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+      <LineChart data={series} margin={{ top: 8, right: 20, left: 0, bottom: 0 }}>
         <CartesianGrid stroke="var(--line)" vertical={false} />
         <XAxis dataKey="bucket" tickFormatter={(v) => bucketLabel(v, range)} {...AXIS} minTickGap={18} dy={6} />
         <YAxis domain={[0, 100]} ticks={[0, 50, 90, 100]} {...AXIS} width={40} tickFormatter={(v) => `${v}%`} />
@@ -84,7 +84,7 @@ export function SuccessRateChart({ data, range, height = 200 }) {
 export function LatencyChart({ data, range, height = 200 }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+      <LineChart data={data} margin={{ top: 8, right: 20, left: 0, bottom: 0 }}>
         <CartesianGrid stroke="var(--line)" vertical={false} />
         <XAxis dataKey="bucket" tickFormatter={(v) => bucketLabel(v, range)} {...AXIS} minTickGap={18} dy={6} />
         <YAxis {...AXIS} width={48} tickFormatter={(v) => `${v}ms`} />

@@ -19,6 +19,7 @@ import { useNavigate } from 'react-router';
 import { usePreferences } from '../../context/PreferencesContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { demoApi } from '../../services/hooktrace.js';
+import { countOf } from '../../utils/format.js';
 import { cx, Kbd } from './ui.jsx';
 
 /**
@@ -58,7 +59,7 @@ export function CommandPalette({ open, onClose, onShowShortcuts }) {
         run: async () => {
           try {
             const result = await demoApi.seed();
-            toast.success('Demo data loaded', `${result.endpoints} endpoints · ${result.events} events`);
+            toast.success('Demo data loaded', `${countOf(result.endpoints, 'endpoint')} · ${countOf(result.events, 'event')}`);
             navigate('/dashboard');
           } catch (err) {
             toast.error('Could not load demo data', err.message);

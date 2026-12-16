@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePreferences } from '../context/PreferencesContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { authApi, demoApi } from '../services/hooktrace.js';
-import { formatDateTime } from '../utils/format.js';
+import { countOf, formatDateTime } from '../utils/format.js';
 
 export default function SettingsPage() {
   const { user, setUser } = useAuth();
@@ -65,7 +65,7 @@ export default function SettingsPage() {
     setDemoBusy(action);
     try {
       const result = action === 'seed' ? await demoApi.seed() : await demoApi.clear();
-      toast.success(action === 'seed' ? 'Demo data loaded' : 'Demo data removed', `${result.endpoints} endpoints · ${result.events} events`);
+      toast.success(action === 'seed' ? 'Demo data loaded' : 'Demo data removed', `${countOf(result.endpoints, 'endpoint')} · ${countOf(result.events, 'event')}`);
     } catch (err) {
       toast.error('Demo data action failed', err.message);
     } finally {
@@ -99,10 +99,16 @@ export default function SettingsPage() {
           <form onSubmit={savePassword} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Current password" htmlFor="pw-current" error={pwErrors.currentPassword}>
-                <Input id="pw-current" type="password" autoComplete="current-password" value={passwords.currentPassword} invalid={!!pwErrors.currentPassword} onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })} />
+                <Input id="pw-current" type="password" autoComplete="current-password" value={passwords.currentPassword} invalid={!!pwErrors.currentPassword} onChange={(e) => {
+                    setPasswords({ ...passwords, currentPassword: e.target.value });
+                    if (pwErrors.currentPassword) setPwErrors({ ...pwErrors, currentPassword: undefined });
+                  }} />
               </Field>
               <Field label="New password" htmlFor="pw-new" error={pwErrors.newPassword}>
-                <Input id="pw-new" type="password" autoComplete="new-password" value={passwords.newPassword} invalid={!!pwErrors.newPassword} onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })} />
+                <Input id="pw-new" type="password" autoComplete="new-password" value={passwords.newPassword} invalid={!!pwErrors.newPassword} onChange={(e) => {
+                    setPasswords({ ...passwords, newPassword: e.target.value });
+                    if (pwErrors.newPassword) setPwErrors({ ...pwErrors, newPassword: undefined });
+                  }} />
               </Field>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">

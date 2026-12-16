@@ -93,7 +93,10 @@ export function CreateEndpointModal({ open, onClose, onCreated }) {
       <form id="create-endpoint" onSubmit={submit} className="space-y-5" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" htmlFor="ep-name" error={errors.name} aside={<span className="font-mono text-[11px] text-faint">{form.name.length}/60</span>}>
-            <Input id="ep-name" value={form.name} invalid={!!errors.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Razorpay payments" maxLength={60} />
+            <Input id="ep-name" value={form.name} invalid={!!errors.name} onChange={(e) => {
+                setForm({ ...form, name: e.target.value });
+                if (errors.name) setErrors({ ...errors, name: undefined });
+              }} placeholder="e.g. Razorpay payments" maxLength={60} />
           </Field>
           <Field label="Description" htmlFor="ep-desc" error={errors.description} hint="Optional">
             <Input id="ep-desc" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={280} placeholder="What sends events here?" />

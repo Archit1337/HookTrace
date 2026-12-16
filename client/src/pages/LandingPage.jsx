@@ -1,9 +1,23 @@
 import { ArrowRight, Fingerprint, History, Keyboard, LineChart, Radio, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '../components/common/Brand.jsx';
-import { Button } from '../components/common/ui.jsx';
+import { Button, cx } from '../components/common/ui.jsx';
 import { FlightRecorder } from '../components/landing/FlightRecorder.jsx';
+import { FlightsBackground } from '../components/landing/FlightsBackground.jsx';
 import { HeroFacts } from '../components/landing/HeroFacts.jsx';
+import { DeliveryReceipt } from '../components/landing/DeliveryReceipt.jsx';
+import { DepartureBoard } from '../components/landing/DepartureBoard.jsx';
+import {
+  FACT_STAGE,
+  factsLit,
+  lineProgress,
+  prefersReducedMotion,
+  scrollFractionFor,
+  stageAt,
+  STAGES,
+  useHeroJourney,
+} from '../components/landing/heroJourney.js';
 import { RequestAnatomy } from '../components/landing/RequestAnatomy.jsx';
 import { RecTimecode, SignalTrace } from '../components/landing/SignalHeadline.jsx';
 import { SiteHeader } from '../components/landing/SiteHeader.jsx';
@@ -56,37 +70,8 @@ export default function LandingPage() {
     <div className="min-h-screen">
       <SiteHeader authed={authed} resolvedTheme={resolvedTheme} onToggleTheme={toggleTheme} />
 
-      {/* ---------- hero: the flight recorder ---------- */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="graph-paper absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,black,transparent)] opacity-70" />
-        <div className="relative mx-auto max-w-[1160px] px-5 pt-14 pb-16 lg:pt-20 lg:pb-20">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
-            <div className="animate-rise">
-              <RecTimecode />
-              <h1 className="mt-6 font-display text-[31px] leading-[1.08] sm:text-[48px] lg:text-[60px]">
-                Every delivery,
-                <br />
-                <em className="text-muted">on the record.</em>
-              </h1>
-              <SignalTrace className="mt-7 max-w-[600px]" />
-              <p className="mt-7 max-w-[520px] text-[16px] leading-relaxed text-muted">
-                HookTrace gives each integration a URL, stores every webhook before acknowledging it, shows exactly why processing failed, and replays it
-                with the original payload as a new, numbered attempt.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to={authed ? '/dashboard' : '/register'}>
-                  <Button size="lg" variant="primary">{authed ? 'Open dashboard' : 'Start recording'} <ArrowRight className="size-4" /></Button>
-                </Link>
-                <a href="#anatomy"><Button size="lg" variant="secondary">Take a request apart</Button></a>
-              </div>
-            </div>
-
-            <HeroFacts className="animate-rise border-t border-line [animation-delay:80ms] lg:border-t-0 lg:border-l lg:pl-6" />
-          </div>
-
-          <FlightRecorder className="mt-12 animate-rise [animation-delay:160ms] lg:mt-16" />
-        </div>
-      </section>
+      {/* ---------- hero: departures board + scroll journey + delivery receipt ---------- */}
+      <Hero authed={authed} />
 
       {/* ---------- anatomy of one request ---------- */}
       <section id="anatomy" className="scroll-mt-14 border-b border-line">
@@ -226,12 +211,198 @@ export default function LandingPage() {
           </nav>
         </div>
         <div className="border-t border-line">
-          <div className="mx-auto flex max-w-[1160px] flex-col gap-2 px-5 py-4 font-mono text-[11px] text-faint sm:flex-row sm:items-center sm:justify-between">
-            <span>Webhook URL: POST /api/webhooks/&lt;endpoint-id&gt; · signature header: x-hooktrace-signature</span>
-            <span>Processing is simulated · figures on this page use sample data</span>
+          <div className="mx-auto max-w-[1160px] px-5 py-4 font-mono text-[11px] text-faint">
+            Webhook URL: POST /api/webhooks/&lt;endpoint-id&gt; · signature header: x-hooktrace-signature
           </div>
         </div>
       </footer>
     </div>
   );
+}
+
+/*
+ * The hero. On large screens it is pinned while the visitor scrolls through a
+ * tall section, and one sample webhook moves through its journey: the board's
+ * rows flip, the signal line draws up to the playhead, the four facts light up
+ * and the receipt prints. Phones and reduced motion get the finished state.
+ */
+function Hero({ authed }) {
+  const ref = useRef(null);
+  const stickyRef = useRef(null);
+  const { progress, pinned } = useHeroJourney(ref);
+  const endRef = useRef(null);
+  const boardRef = useRef(null);
+  const stickyTop = useCenteredStickyTop(stickyRef, pinned);
+  const flying = pinned && !prefersReducedMotion();
+  const lanes = useFlightLanes(stickyRef, boardRef, stickyTop, flying);
+  const line = lineProgress(progress);
+  const stage = stageAt(line);
+
+  /** Scroll so the journey lands on stage `i` (-1 = the start). Only while pinned. */
+  const goToStage = useCallback(
+    (i) => {
+      const el = ref.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const travel = el.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: top + scrollFractionFor(i) * travel, behavior: 'smooth' });
+    },
+    [ref],
+  );
+
+  const skipJourney = () => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  useJourneyKeys({ enabled: pinned, ref, stage, goToStage });
+
+  return (
+    <section className="relative border-b border-line">
+      <div ref={ref} className={cx('relative', pinned && 'h-[300vh]')}>
+        {/* only as tall as its content, centred under the header by `top`, so nothing empty is left below it when it unpins */}
+        <div ref={stickyRef} className={cx('relative', pinned && 'sticky')} style={pinned ? { top: stickyTop } : undefined}>
+          {/* planes towing payloads; inside the pinned block so they stay in view, spread over the screen below the header */}
+          {flying && (
+            <FlightsBackground lanes={lanes} style={{ top: HEADER - stickyTop, bottom: 'auto', height: `calc(100vh - ${HEADER}px)` }} />
+          )}
+          <div className="relative mx-auto w-full max-w-[1160px] px-5 pt-10 pb-8 lg:py-6 short:lg:py-4">
+            <div className="flex animate-rise items-center justify-between gap-4">
+              <RecTimecode />
+              {pinned && (
+                <div className="flex items-center gap-4 font-mono text-[11px] text-faint">
+                  <span aria-hidden="true">{stage < 0 ? 'scroll to follow one webhook ↓' : `step ${stage + 1} of ${STAGES.length}`}</span>
+                  <button type="button" onClick={skipJourney} className="cursor-pointer text-muted underline-offset-4 hover:text-fg hover:underline">
+                    Skip the journey ↓
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+              <div ref={boardRef} className="min-w-0 animate-rise">
+                <DepartureBoard stage={stage} onSelect={pinned ? goToStage : undefined}>
+                  <SignalTrace progress={pinned ? line : undefined} />
+                </DepartureBoard>
+                <HeroFacts
+                  row
+                  lit={factsLit(stage)}
+                  onSelect={pinned ? (i) => goToStage(FACT_STAGE[i]) : undefined}
+                  className="mt-4 border-y border-line short:mt-3"
+                />
+              </div>
+
+              <DeliveryReceipt
+                stage={stage}
+                onSelect={pinned ? goToStage : undefined}
+                className="mx-auto w-full max-w-[360px] animate-rise [animation-delay:120ms]"
+                note="HookTrace gives each integration a URL, stores every webhook before acknowledging it, shows exactly why processing failed, and replays it with the original payload as a new, numbered attempt."
+                actions={
+                  <div className="flex flex-col gap-2">
+                    <Link to={authed ? '/dashboard' : '/register'} className="block">
+                      <Button size="lg" variant="primary" className="w-full">
+                        {authed ? 'Open dashboard' : 'Start recording'} <ArrowRight className="size-4" />
+                      </Button>
+                    </Link>
+                    <a href="#anatomy" className="block">
+                      <Button size="lg" variant="secondary" className="w-full">Take a request apart</Button>
+                    </a>
+                  </div>
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* equal space above and below: the pinned hero already ends with 32px (24px on lg) of padding */}
+      <div ref={endRef} className="relative mx-auto max-w-[1160px] scroll-mt-14 px-5 pt-6 pb-14 lg:pt-8 lg:pb-14 short:lg:pt-10">
+        <FlightRecorder className="animate-rise" />
+      </div>
+    </section>
+  );
+}
+
+const HEADER = 56; // the sticky site header (h-14)
+
+/** `top` for a sticky block that centres it in the space under the header (never above it). */
+function useCenteredStickyTop(ref, enabled) {
+  const [top, setTop] = useState(HEADER);
+
+  useLayoutEffect(() => {
+    if (!enabled) return undefined;
+    const measure = () => {
+      const height = ref.current?.offsetHeight ?? 0;
+      setTop(Math.max(HEADER, HEADER + (window.innerHeight - HEADER - height) / 2));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (ref.current) observer.observe(ref.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [ref, enabled]);
+
+  return top;
+}
+
+/**
+ * ← / → and J / K step the hero journey while it is on screen. Ignored while
+ * typing, with modifier keys, or once the visitor has scrolled past the hero.
+ */
+function useJourneyKeys({ enabled, ref, stage, goToStage }) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const target = e.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const rect = ref.current?.getBoundingClientRect();
+      if (!rect || rect.bottom < window.innerHeight * 0.6 || rect.top > window.innerHeight * 0.5) return; // hero not on screen
+
+      const key = e.key.toLowerCase();
+      if (key === 'arrowright' || key === 'j') {
+        e.preventDefault();
+        goToStage(Math.min(stage + 1, STAGES.length - 1));
+      } else if (key === 'arrowleft' || key === 'k') {
+        e.preventDefault();
+        goToStage(Math.max(stage - 1, -1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled, ref, stage, goToStage]);
+}
+
+/** Smallest empty band (px) that gets a plane lane above or below the hero. */
+const MIN_BAND = 32;
+
+/**
+ * Altitudes of the four plane lanes, in px from the top of the sky layer (which
+ * starts just under the header): the middle of the empty band above the hero,
+ * two heights behind the board, and the middle of the band below.
+ */
+function useFlightLanes(stickyRef, boardRef, stickyTop, enabled) {
+  const [lanes, setLanes] = useState([null, null, null, null]);
+  useLayoutEffect(() => {
+    if (!enabled) return undefined;
+    const measure = () => {
+      const block = stickyRef.current?.getBoundingClientRect();
+      const board = boardRef.current?.firstElementChild?.getBoundingClientRect();
+      if (!block || !board) return;
+      // the hero block's own content starts below its top padding; use the board's top as the hero's top edge
+      const above = board.top - HEADER - 36; // leave the REC line out of the band
+      const below = window.innerHeight - block.bottom;
+      const boardTop = board.top - HEADER;
+      setLanes([
+        above >= MIN_BAND ? Math.round(above / 2) : null,
+        Math.round(boardTop + board.height * 0.3),
+        Math.round(boardTop + board.height * 0.62),
+        below >= MIN_BAND ? Math.round(block.bottom - HEADER + below / 2) : null,
+      ]);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [stickyRef, boardRef, stickyTop, enabled]);
+  return lanes;
 }

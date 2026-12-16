@@ -26,7 +26,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePreferences } from '../context/PreferencesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useHotkey } from '../hooks/useMisc.js';
-import { eventsApi, systemApi } from '../services/hooktrace.js';
+import { EVENTS_CHANGED, eventsApi, systemApi } from '../services/hooktrace.js';
 import { formatCompact } from '../utils/format.js';
 
 const NAV_GROUPS = [
@@ -75,8 +75,21 @@ export function AppLayout() {
   const [crumb, setCrumb] = useState(null);
   const { toggleTheme } = usePreferences();
 
-  // Failed-event count for the sidebar badge, refreshed in the background.
+  // Failed-event count for the sidebar badge, refreshed in the background,
+  // on every page change, and right after anything changes the events.
   const counts = useApi(() => eventsApi.list({ limit: 1 }), [], { pollMs: 15000 });
+  const reloadCounts = counts.reload;
+  useEffect(() => {
+    const refresh = () => reloadCounts({ silent: true });
+    window.addEventListener(EVENTS_CHANGED, refresh);
+    return () => window.removeEventListener(EVENTS_CHANGED, refresh);
+  }, [reloadCounts]);
+  const firstPath = useRef(location.pathname);
+  useEffect(() => {
+    if (location.pathname === firstPath.current) return; // the initial load already covers the first page
+    firstPath.current = null;
+    reloadCounts({ silent: true });
+  }, [location.pathname, reloadCounts]);
   // Real API round trip + database state for the status block.
   const health = useApi(() => systemApi.health(), [], { pollMs: 20000 });
 
@@ -193,7 +206,9 @@ function Sidebar({ collapsed = false, onToggleCollapsed, onSearch, badges, healt
           {!collapsed && (
             <>
               <span className="flex-1 text-left">Search or jump to…</span>
-              <Kbd>Ctrl K</Kbd>
+              <span className="max-lg:hidden">
+                <Kbd>Ctrl K</Kbd>
+              </span>
             </>
           )}
         </button>

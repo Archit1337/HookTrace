@@ -128,7 +128,15 @@ export function SendTestEvent({ endpoint, onSent }) {
               />
             </Field>
             {endpoint.hasSigningSecret && (
-              <Field label="Signing secret" htmlFor="secret" hint="Used only in your browser to compute the HMAC signature. Never sent or stored.">
+              <Field
+                label="Signing secret"
+                htmlFor="secret"
+                hint={
+                  secret.trim()
+                    ? 'Used only in your browser to compute the HMAC signature. Never sent or stored.'
+                    : 'Empty: the request goes out unsigned and this endpoint will reject it with 401. The secret stays in your browser.'
+                }
+              >
                 <Input id="secret" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="whsec_…" autoComplete="off" className="font-mono" />
               </Field>
             )}

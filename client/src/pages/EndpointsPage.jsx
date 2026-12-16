@@ -9,7 +9,7 @@ import { CreateEndpointModal, FAILURE_MODE_OPTIONS, SecretRevealModal } from '..
 import { useToast } from '../context/ToastContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { endpointsApi } from '../services/hooktrace.js';
-import { formatDateTime, formatNumber, timeAgoShort } from '../utils/format.js';
+import { countOf, formatDateTime, formatNumber, timeAgoShort } from '../utils/format.js';
 
 export default function EndpointsPage() {
   const toast = useToast();
@@ -158,7 +158,7 @@ function EndpointCard({ endpoint: ep, onToggle }) {
       <div className="mt-4 px-4">
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className="eyebrow">Last 24h</span>
-          <span className="font-mono text-[11px] text-muted">{formatNumber(last24)} events</span>
+          <span className="font-mono text-[11px] text-muted">{countOf(last24, 'event')}</span>
         </div>
         <MiniBars data={activity} height={30} label={`Hourly events for ${ep.name} over the last 24 hours`} />
       </div>

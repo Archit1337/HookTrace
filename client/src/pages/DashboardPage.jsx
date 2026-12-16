@@ -150,9 +150,14 @@ export default function DashboardPage() {
           </KpiStrip>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <Panel>
+            <Panel className="flex flex-col">
               <PanelHeader index="01" title="Traffic" description={range === '24h' ? 'Events per hour, by outcome (UTC buckets)' : 'Events per day, by outcome (UTC buckets)'} action={<SeriesLegend />} />
-              <div className="px-3 pt-4 pb-2">{data ? <TrafficChart data={timeline} range={range} height={250} /> : <Skeleton className="h-[250px] w-full" />}</div>
+              {/* grows to the height of the "Needs attention" panel beside it, at least 250px */}
+              <div className="relative min-h-[250px] flex-1">
+                <div className="absolute inset-0 px-3 pt-4 pb-2">
+                  {data ? <TrafficChart data={timeline} range={range} height="100%" /> : <Skeleton className="size-full" />}
+                </div>
+              </div>
               {win && (
                 <div className="border-t border-line px-4 py-3">
                   <StatusStrip success={win.success} failed={win.failed} pending={win.pending} />

@@ -50,7 +50,11 @@ async function buildFilter(userId, query) {
   const filter = { userId };
   if (query.status) filter.status = query.status;
   if (query.eventType) filter.eventType = query.eventType;
-  if (query.q) filter.eventId = { $regex: escapeRegex(query.q.toLowerCase()) };
+  if (query.q) {
+    // Matches part of the event id (always lower case) or of the event type, e.g. "payment".
+    const pattern = escapeRegex(query.q);
+    filter.$or = [{ eventId: { $regex: pattern.toLowerCase() } }, { eventType: { $regex: pattern, $options: 'i' } }];
+  }
   if (query.from || query.to) {
     filter.receivedAt = {};
     if (query.from) filter.receivedAt.$gte = query.from;

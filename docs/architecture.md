@@ -60,7 +60,7 @@ client/src
 │   ├── dashboard/      charts, KPI strip, widgets (live tail, failure queue, endpoint health)
 │   ├── events/         events table, filters + status tabs, preview drawer, attempt waterfall
 │   ├── endpoints/      create/secret modals, "send test event" panel
-│   └── landing/        flight-recorder hero (sample traffic tape) and annotated request anatomy
+│   └── landing/        departures-board hero with scroll journey and delivery receipt, flight-recorder traffic tape, annotated request anatomy
 ├── context/            AuthContext (session), ToastContext (notifications), PreferencesContext (theme, density)
 ├── hooks/              useApi (fetch + loading/error + polling), useReplay, useDebounce, useCopy, useHotkey
 ├── services/           api.js (configured Axios) and hooktrace.js (every API call)

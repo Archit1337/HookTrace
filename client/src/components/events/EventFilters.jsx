@@ -23,7 +23,7 @@ const STATUS_TABS = [
 /** Underlined status tabs with live counts from the API. */
 export function StatusTabs({ value, counts, onChange }) {
   return (
-    <div role="tablist" aria-label="Filter by status" className="flex gap-1 overflow-x-auto px-3">
+    <div role="tablist" aria-label="Filter by status" className="flex gap-1 overflow-x-auto overflow-y-hidden px-3 [scrollbar-width:none]">
       {STATUS_TABS.map((tab) => {
         const active = (value ?? '') === tab.value;
         return (
@@ -40,7 +40,7 @@ export function StatusTabs({ value, counts, onChange }) {
             {tab.dot && <span className={cx('size-1.5 rounded-full', tab.dot)} />}
             {tab.label}
             <span className={cx('rounded-[4px] px-1 font-mono text-[10.5px]', active ? 'bg-subtle text-fg' : 'text-faint')}>{counts?.[tab.key] ?? '·'}</span>
-            {active && <span className="absolute inset-x-1.5 -bottom-px h-[2px] rounded-full bg-fg" />}
+            {active && <span className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-full bg-fg" />}
           </button>
         );
       })}
@@ -73,7 +73,7 @@ export function EventFilters({ filters, onChange, endpoints = [], eventTypes = [
 
   const endpointName = endpoints.find((e) => e.id === filters.endpoint)?.name;
   const chips = [
-    filters.q && { key: 'q', label: `id contains “${filters.q}”` },
+    filters.q && { key: 'q', label: `id or type contains “${filters.q}”` },
     filters.endpoint && { key: 'endpoint', label: `endpoint: ${endpointName ?? filters.endpoint}` },
     filters.eventType && { key: 'eventType', label: `type: ${filters.eventType}` },
     filters.range && { key: 'range', label: TIME_PRESETS.find((p) => p.value === filters.range)?.label },
@@ -92,9 +92,9 @@ export function EventFilters({ filters, onChange, endpoints = [], eventTypes = [
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
-            placeholder="Search by event id, e.g. evt_7k2…"
+            placeholder="Search by event id or type, e.g. evt_7k2… or payment"
             className="pr-10 pl-8 font-mono text-[12.5px]"
-            aria-label="Search by event id"
+            aria-label="Search by event id or type"
           />
           <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2"><Kbd>/</Kbd></span>
         </div>

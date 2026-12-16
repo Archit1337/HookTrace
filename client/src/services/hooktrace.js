@@ -1,6 +1,18 @@
 import { api, cleanParams } from './api.js';
 
 /*
+ * Fired after anything that changes the set of events or their status
+ * (replay, test send, demo data, deleting an endpoint), so always-visible
+ * views such as the sidebar's failed badge refresh at once instead of
+ * waiting for their next poll.
+ */
+export const EVENTS_CHANGED = 'hooktrace:events-changed';
+const announce = (result) => {
+  window.dispatchEvent(new Event(EVENTS_CHANGED));
+  return result;
+};
+
+/*
  * Every backend call the UI makes lives here, grouped by resource.
  * Components import these functions instead of building URLs themselves,
  * so an API change only needs updating in one file.
@@ -20,7 +32,7 @@ export const endpointsApi = {
   get: (id) => api.get(`/endpoints/${id}`),
   create: (body) => api.post('/endpoints', body),
   update: (id, changes) => api.patch(`/endpoints/${id}`, changes),
-  remove: (id) => api.delete(`/endpoints/${id}`),
+  remove: (id) => api.delete(`/endpoints/${id}`).then(announce),
   rotateSecret: (id) => api.post(`/endpoints/${id}/rotate-secret`),
   removeSecret: (id) => api.delete(`/endpoints/${id}/secret`),
 };
@@ -29,7 +41,10 @@ export const eventsApi = {
   list: (filters) => api.get('/events', { params: cleanParams(filters) }),
   get: (id) => api.get(`/events/${id}`),
   attempts: (id) => api.get(`/events/${id}/attempts`),
-  replay: (id) => api.post(`/events/${id}/replay`),
+  replay: (id) => api.post(`/events/${id}/replay`).then(announce, (err) => {
+    announce(); // a refused replay (409) can still mean the status moved on
+    throw err;
+  }),
   stats: (range = '7d') => api.get('/events/stats', { params: { range } }),
   types: () => api.get('/events/types'),
 };
@@ -44,8 +59,8 @@ export const systemApi = {
 };
 
 export const demoApi = {
-  seed: () => api.post('/demo/seed'),
-  clear: () => api.delete('/demo'),
+  seed: () => api.post('/demo/seed').then(announce),
+  clear: () => api.delete('/demo').then(announce),
 };
 
 /**
@@ -62,5 +77,10 @@ export async function sendTestWebhook(endpointId, rawBody, headers = {}) {
     credentials: 'omit',
   });
   const body = await response.json().catch(() => null);
+  // processing runs just after the 202, so refresh once now and once it has had time to finish
+  if (response.ok) {
+    announce();
+    setTimeout(announce, 1500);
+  }
   return { status: response.status, ok: response.ok, body };
 }

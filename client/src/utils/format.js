@@ -78,6 +78,11 @@ export function formatShort(date) {
 }
 
 /** 1.2k, 34k, 1.1M for compact KPI figures. */
+/** "1 event", "3 events": the number formatted, with the word in singular or plural. */
+export function countOf(n, word, plural = `${word}s`) {
+  return `${formatNumber(n)} ${n === 1 ? word : plural}`;
+}
+
 export function formatCompact(n) {
   return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n ?? 0);
 }

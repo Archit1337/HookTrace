@@ -91,6 +91,11 @@ export function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  // Editing a field clears its error (and the form-level one), so a fixed field stops showing red.
+  const update = (field, value) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    setErrors((e) => (e[field] || e.form ? { ...e, [field]: undefined, form: undefined } : e));
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -121,10 +126,10 @@ export function LoginPage() {
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <FormError message={errors.form} />
         <Field label="Email" htmlFor="email" error={errors.email}>
-          <Input id="email" type="email" autoComplete="email" value={form.email} invalid={!!errors.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
+          <Input id="email" type="email" autoComplete="email" value={form.email} invalid={!!errors.email} onChange={(e) => update('email', e.target.value)} placeholder="you@company.com" />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password}>
-          <PasswordInput id="password" autoComplete="current-password" value={form.password} invalid={!!errors.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <PasswordInput id="password" autoComplete="current-password" value={form.password} invalid={!!errors.password} onChange={(e) => update('password', e.target.value)} />
         </Field>
         <Button type="submit" variant="primary" className="w-full" size="lg" loading={submitting}>
           Log in {!submitting && <ArrowRight className="size-4" />}
@@ -141,6 +146,11 @@ export function RegisterPage() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  // Editing a field clears its error (and the form-level one), so a fixed field stops showing red.
+  const update = (field, value) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    setErrors((e) => (e[field] || e.form ? { ...e, [field]: undefined, form: undefined } : e));
+  };
 
   const checks = [
     { ok: form.password.length >= 8, label: '8+ characters' },
@@ -179,13 +189,13 @@ export function RegisterPage() {
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <FormError message={errors.form} />
         <Field label="Name" htmlFor="name" error={errors.name}>
-          <Input id="name" autoComplete="name" value={form.name} invalid={!!errors.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your full name" />
+          <Input id="name" autoComplete="name" value={form.name} invalid={!!errors.name} onChange={(e) => update('name', e.target.value)} placeholder="Your full name" />
         </Field>
         <Field label="Email" htmlFor="email" error={errors.email}>
-          <Input id="email" type="email" autoComplete="email" value={form.email} invalid={!!errors.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
+          <Input id="email" type="email" autoComplete="email" value={form.email} invalid={!!errors.email} onChange={(e) => update('email', e.target.value)} placeholder="you@company.com" />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password}>
-          <PasswordInput id="password" autoComplete="new-password" value={form.password} invalid={!!errors.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <PasswordInput id="password" autoComplete="new-password" value={form.password} invalid={!!errors.password} onChange={(e) => update('password', e.target.value)} />
           <div className="flex gap-1 pt-1" aria-hidden="true">
             {[0, 1, 2].map((i) => (
               <span key={i} className={cx('h-1 flex-1 rounded-full transition-colors', i < strength ? (strength === 3 ? 'bg-ok' : 'bg-wait') : 'bg-line')} />
